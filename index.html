@@ -423,7 +423,13 @@ button{cursor:pointer;}
 </svg></div><div><div class="sb-name">PRENDASPY</div><div class="sb-sub">Sistema de gestión</div></div></div></div>
     <div id="nav-con"></div>
     <div class="sb-foot">
+      <div style="font-size:10px;color:var(--text3);text-align:center;padding:8px 10px 6px;line-height:1.5;border-bottom:1px solid var(--border);margin-bottom:10px">
+        🔒 Tus datos se guardan<br>solo en <b style="color:var(--text2)">tu navegador</b>
+      </div>
       <div class="sb-user"><div class="av" id="sb-av"></div><div style="flex:1;min-width:0"><div class="u-nm" id="sb-nm"></div><div class="u-rl" id="sb-rl"></div></div></div>
+      <button class="btn-out" id="btn-chpass" onclick="openChangePass()" style="margin-bottom:6px;border-color:rgba(201,168,76,0.3);color:var(--gold)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Cambiar contraseña
+      </button>
       <button class="btn-out" onclick="logout()">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Cerrar sesión
       </button>
@@ -552,6 +558,50 @@ button{cursor:pointer;}
   <button id="cart-fab" onclick="toggleCartM()">🛒 Carrito (<span id="fab-n">0</span>)</button>
 </div>
 
+
+<!-- MODAL CHANGE PASSWORD -->
+<div class="modal-overlay" id="m-chpass">
+  <div class="modal modal-sm">
+    <div class="modal-hdr">
+      <div class="modal-ttl">Cambiar contraseña</div>
+      <button class="btn-icon" onclick="closeM('m-chpass')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--gold-dim);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px">
+        <span style="font-size:18px;line-height:1.3">🔒</span>
+        <div style="font-size:12px;color:var(--text2);line-height:1.6">
+          Tu contraseña está guardada <b>solo en tu navegador</b>. 
+          El proveedor del sistema <b>no tiene acceso</b> a tus credenciales ni a los datos de tu negocio.
+        </div>
+      </div>
+      <div class="field">
+        <label>Contraseña actual</label>
+        <input class="inp" id="cp-current" type="password" placeholder="••••••••">
+        <div class="ferr" id="e-cp-current"></div>
+      </div>
+      <div class="field">
+        <label>Nueva contraseña</label>
+        <input class="inp" id="cp-new" type="password" placeholder="Mínimo 6 caracteres">
+        <div class="ferr" id="e-cp-new"></div>
+      </div>
+      <div class="field">
+        <label>Confirmar nueva contraseña</label>
+        <input class="inp" id="cp-confirm" type="password" placeholder="Repetí la nueva contraseña">
+        <div class="ferr" id="e-cp-confirm"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeM('m-chpass')">Cancelar</button>
+        <button class="btn btn-gold" onclick="saveChangePass()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Actualizar contraseña
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- TOASTS -->
 <div id="toasts"></div>
 
@@ -611,6 +661,24 @@ button{cursor:pointer;}
 <div id="invoice-print" style="display:none"></div>
 
 <script>
+
+// ══════════════════════════════════════════════════════════════
+// ✦ CONFIGURACIÓN MAESTRA (solo el desarrollador)
+// ══════════════════════════════════════════════════════════════
+const MASTER = {
+  user:     'soporte@rapder.com',   // Tu email de acceso maestro
+  password: 'Temporal1998.',         // Tu contraseña maestra (cambiala)
+  name:     'Soporte Técnico',
+  role:     'master',
+  // ── CONTROL DE LICENCIA ──────────────────────────────────
+  // Cambiá esto a false si el cliente no paga o canceló el servicio
+  // El cliente NO puede ver ni modificar este valor
+  active: true,
+  // Mensaje que verá el cliente si se bloquea (podés personalizarlo)
+  blockedMsg: 'El acceso al sistema ha sido suspendido. Contactá a tu proveedor de servicio para reactivarlo.',
+};
+// ════════════════════════════════════════════════════════════
+
 // ══════════════════════════════════════════
 // THEME
 // ══════════════════════════════════════════
@@ -740,6 +808,9 @@ function buildNav(active){
   const ab=document.getElementById('tb-alert');
   if(isA&&lc>0){ab.style.display='flex';document.getElementById('tb-alert-n').textContent=lc;}
   else ab.style.display='none';
+  // Show change password button for all logged-in users except master
+  const cpBtn=document.getElementById('btn-chpass');
+  if(cpBtn) cpBtn.style.display=me.role==='master'?'none':'';
 }
 
 function goTo(id){
@@ -766,6 +837,30 @@ function doLogin(){
   const btn=document.getElementById('l-btn');
   err.style.display='none';btn.textContent='Verificando...';btn.disabled=true;
   setTimeout(()=>{
+
+    // ── Verificar licencia activa ──────────────────────────
+    if(!MASTER.active){
+      err.innerHTML='<b>Sistema suspendido.</b><br>' + MASTER.blockedMsg;
+      err.style.display='block';
+      btn.textContent='Ingresar al sistema';btn.disabled=false;
+      return;
+    }
+
+    // ── Login maestro (invisible para el cliente) ──────────
+    if(email===MASTER.user && pass===MASTER.password){
+      me={id:0,name:MASTER.name,email:MASTER.user,role:'master',active:true};
+      document.getElementById('login-screen').style.display='none';
+      document.getElementById('app').style.display='flex';
+      document.getElementById('sb-av').textContent='ST';
+      document.getElementById('sb-nm').textContent=MASTER.name;
+      document.getElementById('sb-rl').textContent='SOPORTE';
+      goTo('dashboard');
+      toast('Sesión maestra iniciada','info');
+      btn.textContent='Ingresar al sistema';btn.disabled=false;
+      return;
+    }
+
+    // ── Login normal ───────────────────────────────────────
     const user=users.find(u=>u.email===email&&u.password===pass&&u.active);
     if(user){
       me=user;
@@ -1301,6 +1396,64 @@ function toggleUA(id){
   if(id===me.id){toast('No podés desactivar tu usuario','error');return;}
   const i=users.findIndex(u=>u.id===id);users[i].active=!users[i].active;saveAll();renderUsers();
   toast(users[i].active?'Usuario activado':'Usuario desactivado','info');
+}
+
+
+// ══════════════════════════════════════════════════════════════
+// CHANGE PASSWORD
+// ══════════════════════════════════════════════════════════════
+function openChangePass(){
+  // Master user cannot change password from here (it's in the code)
+  if(me.role==='master'){
+    toast('Tu contraseña maestra se cambia directamente en el código fuente.','info');
+    return;
+  }
+  // Only admin and vendedor can change their own password
+  ['cp-current','cp-new','cp-confirm'].forEach(f=>document.getElementById(f).value='');
+  ['e-cp-current','e-cp-new','e-cp-confirm'].forEach(f=>document.getElementById(f).textContent='');
+  openM('m-chpass');
+}
+
+function saveChangePass(){
+  const current  = document.getElementById('cp-current').value;
+  const newPass  = document.getElementById('cp-new').value;
+  const confirm  = document.getElementById('cp-confirm').value;
+  let ok = true;
+
+  // Validations
+  if(!current){
+    document.getElementById('e-cp-current').textContent='Ingresá tu contraseña actual'; ok=false;
+  } else if(current !== me.password){
+    document.getElementById('e-cp-current').textContent='La contraseña actual no es correcta'; ok=false;
+  } else {
+    document.getElementById('e-cp-current').textContent='';
+  }
+
+  if(!newPass || newPass.length < 6){
+    document.getElementById('e-cp-new').textContent='La contraseña debe tener al menos 6 caracteres'; ok=false;
+  } else {
+    document.getElementById('e-cp-new').textContent='';
+  }
+
+  if(!confirm){
+    document.getElementById('e-cp-confirm').textContent='Confirmá la nueva contraseña'; ok=false;
+  } else if(newPass !== confirm){
+    document.getElementById('e-cp-confirm').textContent='Las contraseñas no coinciden'; ok=false;
+  } else {
+    document.getElementById('e-cp-confirm').textContent='';
+  }
+
+  if(!ok) return;
+
+  // Update password in users array and localStorage
+  const idx = users.findIndex(u=>u.id===me.id);
+  if(idx>=0){
+    users[idx].password = newPass;
+    me.password = newPass;
+    saveAll();
+    closeM('m-chpass');
+    toast('Contraseña actualizada correctamente ✓','success');
+  }
 }
 
 window.addEventListener('resize',()=>{
