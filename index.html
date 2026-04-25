@@ -552,6 +552,119 @@ button{cursor:pointer;}
         <div style="display:flex;justify-content:flex-end;margin-bottom:16px"><button class="btn btn-gold" onclick="openUM()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nuevo usuario</button></div>
         <div class="users-grid" id="users-grid"></div>
       </div>
+
+      <!-- DEV CONFIG -->
+      <div id="page-devconfig" class="page">
+        <div style="max-width:640px;margin:0 auto">
+
+          <!-- Header banner -->
+          <div style="background:linear-gradient(135deg,#1e1e2e,#12121a);border:1px solid var(--border2);border-radius:14px;padding:22px 24px;margin-bottom:20px;display:flex;align-items:center;gap:16px">
+            <div style="width:48px;height:48px;background:var(--gradient);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">⚙️</div>
+            <div>
+              <div style="font-family:Georgia,serif;font-size:20px;font-weight:700;color:var(--gold);margin-bottom:3px">Panel del Desarrollador</div>
+              <div style="font-size:12px;color:var(--text2)">Solo visible con tu usuario maestro · Los cambios son instantáneos</div>
+            </div>
+          </div>
+
+          <!-- SECTION: Master credentials -->
+          <div class="panel" style="margin-bottom:16px">
+            <div class="panel-hdr">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <div class="panel-ttl">Credenciales maestras</div>
+              <span class="badge bg-gold" style="font-size:10px">Solo vos las ves</span>
+            </div>
+            <div class="panel-body">
+              <div style="background:var(--bg2);border-radius:8px;padding:4px 0;margin-bottom:14px">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--border)">
+                  <span style="font-size:12px;color:var(--text2)">Usuario maestro</span>
+                  <span style="font-family:monospace;font-size:13px;color:var(--gold)" id="show-master-user">••••••••••••••••</span>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px">
+                  <span style="font-size:12px;color:var(--text2)">Contraseña maestra</span>
+                  <span style="font-family:monospace;font-size:13px;color:var(--gold)" id="show-master-pass">••••••••••••••••</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-sm" onclick="toggleShowCreds()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <span id="toggle-creds-lbl">Mostrar credenciales</span>
+                </button>
+                <button class="btn btn-sm btn-gold" onclick="openMasterEdit()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  Cambiar mis credenciales
+                </button>
+              </div>
+              <div style="margin-top:12px;padding:10px 12px;background:var(--gold-dim);border:1px solid var(--border);border-radius:8px;font-size:11px;color:var(--text2);line-height:1.6">
+                💡 <b style="color:var(--gold)">Tip:</b> Cambiá tus credenciales por defecto por unas seguras antes de entregar el sistema al cliente.
+                El cliente <b>nunca verá</b> este panel ni sabrá que existe tu usuario.
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION: License control -->
+          <div class="panel" style="margin-bottom:16px">
+            <div class="panel-hdr">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <div class="panel-ttl">Control de licencia</div>
+              <span class="badge" id="license-badge" style="font-size:10px">Activa</span>
+            </div>
+            <div class="panel-body">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--bg2);border-radius:10px;margin-bottom:14px">
+                <div>
+                  <div style="font-weight:600;font-size:14px;margin-bottom:3px">Estado del sistema</div>
+                  <div style="font-size:12px;color:var(--text2)" id="license-status-txt">El cliente puede acceder normalmente.</div>
+                </div>
+                <!-- Toggle switch -->
+                <div onclick="toggleLicense()" id="license-toggle" style="width:50px;height:26px;border-radius:99px;cursor:pointer;position:relative;transition:background .3s;flex-shrink:0">
+                  <div id="license-knob" style="position:absolute;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .3s;box-shadow:0 1px 4px rgba(0,0,0,0.3)"></div>
+                </div>
+              </div>
+              <div class="field" style="margin-bottom:8px">
+                <label>Mensaje de bloqueo personalizado</label>
+                <textarea class="inp" id="blocked-msg-input" rows="3" style="resize:vertical;min-height:70px" placeholder="Mensaje que verá el cliente si bloqueás el acceso..."></textarea>
+              </div>
+              <button class="btn btn-sm btn-gold" onclick="saveBlockedMsg()">Guardar mensaje</button>
+              <div style="margin-top:12px;padding:10px 12px;background:var(--danger-bg);border:1px solid rgba(231,76,60,.2);border-radius:8px;font-size:11px;color:var(--text2);line-height:1.6">
+                ⚠️ Al <b style="color:var(--danger)">desactivar la licencia</b>, el cliente verá el mensaje de bloqueo al intentar iniciar sesión.
+                Para reactivar, volvé a activarla desde acá.
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION: Client info -->
+          <div class="panel" style="margin-bottom:16px">
+            <div class="panel-hdr">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>
+              <div class="panel-ttl">Datos del cliente</div>
+            </div>
+            <div class="panel-body">
+              <div class="form-2" style="gap:10px;margin-bottom:10px">
+                <div class="field" style="margin-bottom:0"><label>Nombre del negocio</label><input class="inp" id="cfg-biz-name" placeholder="Ej: PRENDASPY"></div>
+                <div class="field" style="margin-bottom:0"><label>Nombre del admin</label><input class="inp" id="cfg-admin-name" placeholder="Ej: María González"></div>
+                <div class="field" style="margin-bottom:0"><label>Teléfono / WhatsApp</label><input class="inp" id="cfg-phone" placeholder="Ej: 0981 123 456"></div>
+                <div class="field" style="margin-bottom:0"><label>Ciudad</label><input class="inp" id="cfg-city" placeholder="Asunción"></div>
+              </div>
+              <div class="field"><label>Notas internas (solo vos las ves)</label>
+                <textarea class="inp" id="cfg-notes" rows="2" style="resize:vertical" placeholder="Ej: Cliente paga cada 1ro del mes. Contacto alternativo: ..."></textarea>
+              </div>
+              <button class="btn btn-sm btn-gold" onclick="saveClientInfo()">Guardar datos</button>
+            </div>
+          </div>
+
+          <!-- SECTION: Stats summary -->
+          <div class="panel">
+            <div class="panel-hdr">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><path d="M18 20V10 M12 20V4 M6 20v-6"/></svg>
+              <div class="panel-ttl">Resumen del sistema</div>
+            </div>
+            <div class="panel-body">
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px" id="cfg-stats"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
     </div>
   </div>
   <div id="bottomnav"><div class="bnav" id="bnav"></div></div>
@@ -666,8 +779,8 @@ button{cursor:pointer;}
 // ✦ CONFIGURACIÓN MAESTRA (solo el desarrollador)
 // ══════════════════════════════════════════════════════════════
 const MASTER = {
-  user:     'soporte@rapder.com',   // Tu email de acceso maestro
-  password: 'Temporal1998.',         // Tu contraseña maestra (cambiala)
+  user:     'soporte@tuempresa.com',   // Tu email de acceso maestro
+  password: 'MasterKey#2025!',         // Tu contraseña maestra (cambiala)
   name:     'Soporte Técnico',
   role:     'master',
   // ── CONTROL DE LICENCIA ──────────────────────────────────
@@ -787,12 +900,18 @@ const NAV=[
   {id:'clients',label:'Clientes',icon:'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',admin:true},
   {id:'history',label:'Historial',icon:'M18 20V10 M12 20V4 M6 20v-6',admin:true},
   {id:'users',label:'Usuarios',icon:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',admin:true},
+  {id:'devconfig',label:'Configuración',icon:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z',master:true},
 ];
-const TITLES={dashboard:'Dashboard',sales:'Nueva venta',products:'Productos',clients:'Clientes frecuentes',history:'Historial de ventas',users:'Usuarios'};
+const TITLES={dashboard:'Dashboard',sales:'Nueva venta',products:'Productos',clients:'Clientes frecuentes',history:'Historial de ventas',users:'Usuarios',devconfig:'⚙️ Panel del desarrollador'};
 
 function buildNav(active){
   const isA=me.role==='admin';
-  const items=NAV.filter(n=>!n.admin||isA);
+  const isMaster=me.role==='master';
+  const items=NAV.filter(n=>{
+    if(n.master) return isMaster;
+    if(n.admin) return isA||isMaster;
+    return true;
+  });
   const lc=lowStock().length;
   document.getElementById('nav-con').innerHTML=
     `<div class="nav-sec"><div class="nav-lbl">Menú</div>`+
@@ -824,6 +943,7 @@ function goTo(id){
   if(id==='clients')renderClients();
   if(id==='history')renderHistory();
   if(id==='users')renderUsers();
+  if(id==='devconfig')renderDevConfig();
   document.getElementById('cart-fab').style.display=(id==='sales'&&isMob())?'flex':'none';
 }
 
@@ -1400,6 +1520,119 @@ function toggleUA(id){
 
 
 // ══════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════
+// DEV CONFIG PAGE
+// ═══════════════════════════════════════════════════════
+let credsVisible=false;
+let licenseActive=MASTER.active;
+
+function renderDevConfig(){
+  updateCredsDisplay();
+  updateLicenseUI();
+  document.getElementById('blocked-msg-input').value=MASTER.blockedMsg;
+  const ci=ld('clientinfo',{});
+  document.getElementById('cfg-biz-name').value=ci.bizName||'';
+  document.getElementById('cfg-admin-name').value=ci.adminName||'';
+  document.getElementById('cfg-phone').value=ci.phone||'';
+  document.getElementById('cfg-city').value=ci.city||'';
+  document.getElementById('cfg-notes').value=ci.notes||'';
+  const totalSales=sales.reduce((a,s)=>a+s.total,0);
+  const activeProd=products.filter(p=>p.active).length;
+  const items=[
+    {l:'Total ventas',v:sales.length,u:'registros'},
+    {l:'Ingresos totales',v:fmtS(totalSales),u:'acumulado'},
+    {l:'Productos activos',v:activeProd,u:'activos'},
+    {l:'Clientes frecuentes',v:clients.length,u:'guardados'},
+    {l:'Usuarios activos',v:users.filter(u=>u.active).length,u:'activos'},
+    {l:'Stock bajo',v:lowStock().length,u:'productos'},
+  ];
+  document.getElementById('cfg-stats').innerHTML=items.map(s=>
+    '<div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px 14px">'+
+    '<div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px">'+s.l+'</div>'+
+    '<div style="font-family:Georgia,serif;font-size:20px;font-weight:700;color:var(--gold)">'+s.v+'</div>'+
+    '<div style="font-size:11px;color:var(--text2)">'+s.u+'</div></div>'
+  ).join('');
+}
+
+function updateCredsDisplay(){
+  const uEl=document.getElementById('show-master-user');
+  const pEl=document.getElementById('show-master-pass');
+  const lbl=document.getElementById('toggle-creds-lbl');
+  if(!uEl) return;
+  uEl.textContent=credsVisible?MASTER.user:'... oculto ...';
+  pEl.textContent=credsVisible?MASTER.password:'... oculto ...';
+  if(lbl) lbl.textContent=credsVisible?'Ocultar':'Mostrar credenciales';
+}
+
+function toggleShowCreds(){credsVisible=!credsVisible;updateCredsDisplay();}
+
+function updateLicenseUI(){
+  const tog=document.getElementById('license-toggle');
+  const knob=document.getElementById('license-knob');
+  const badge=document.getElementById('license-badge');
+  const txt=document.getElementById('license-status-txt');
+  if(!tog) return;
+  if(licenseActive){
+    tog.style.background='var(--success)';knob.style.left='27px';
+    badge.className='badge bg-success';badge.textContent='Activa';
+    txt.textContent='El cliente puede acceder normalmente.';txt.style.color='var(--success)';
+  } else {
+    tog.style.background='var(--danger)';knob.style.left='3px';
+    badge.className='badge bg-danger';badge.textContent='Bloqueada';
+    txt.textContent='El cliente NO puede iniciar sesion.';txt.style.color='var(--danger)';
+  }
+}
+
+function toggleLicense(){
+  licenseActive=!licenseActive;
+  MASTER.active=licenseActive;
+  sv('lic_on',licenseActive);
+  updateLicenseUI();
+  toast(licenseActive?'Sistema activado':'Sistema bloqueado',licenseActive?'success':'error');
+}
+
+function saveBlockedMsg(){
+  const msg=document.getElementById('blocked-msg-input').value.trim();
+  if(!msg){toast('Escribi un mensaje primero','error');return;}
+  MASTER.blockedMsg=msg;
+  sv('blk_msg',msg);
+  toast('Mensaje guardado','success');
+}
+
+function saveClientInfo(){
+  sv('clientinfo',{
+    bizName:document.getElementById('cfg-biz-name').value.trim(),
+    adminName:document.getElementById('cfg-admin-name').value.trim(),
+    phone:document.getElementById('cfg-phone').value.trim(),
+    city:document.getElementById('cfg-city').value.trim(),
+    notes:document.getElementById('cfg-notes').value.trim(),
+  });
+  toast('Datos guardados','success');
+}
+
+function openMasterEdit(){
+  const nu=prompt('Nuevo email maestro:',MASTER.user);
+  if(!nu) return;
+  const np=prompt('Nueva contrasena (min 8 caracteres):');
+  if(!np||np.length<8){toast('Contrasena muy corta','error');return;}
+  if(np!==prompt('Confirma la contrasena:')){toast('No coinciden','error');return;}
+  MASTER.user=nu.trim();MASTER.password=np;
+  sv('mstr_u',MASTER.user);sv('mstr_p',MASTER.password);
+  credsVisible=true;updateCredsDisplay();
+  toast('Credenciales actualizadas','success');
+}
+
+// Restore persisted master settings
+(function loadSaved(){
+  const lu=ld('mstr_u',null),lp=ld('mstr_p',null);
+  const la=ld('lic_on',null),lm=ld('blk_msg',null);
+  if(lu) MASTER.user=lu;
+  if(lp) MASTER.password=lp;
+  if(la!==null){MASTER.active=la;licenseActive=la;}
+  if(lm) MASTER.blockedMsg=lm;
+}());
+
+
 // CHANGE PASSWORD
 // ══════════════════════════════════════════════════════════════
 function openChangePass(){
